@@ -8,9 +8,10 @@ const DEFAULTS = [
 const COLORS=["#242424","#555555","#777777","#999999","#bdbdbd","#d2d2d2","#404040","#888888"];
 const MAX_PHOTO=700*1024, MAX_AMOUNT=999999999;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={user:null,store:null,mode:"firebase",view:"overview",period:"month",focus:todayKey(),rows:[],categories:[],filter:"all",stopRows:null,stopCats:null,detailId:null,pendingPhoto:null,removePhoto:false,hasPhoto:false,toastTimer:null};
+const state={user:null,store:null,mode:"firebase",view:"overview",period:"month",focus:"",rows:[],categories:[],filter:"all",stopRows:null,stopCats:null,detailId:null,pendingPhoto:null,removePhoto:false,hasPhoto:false,toastTimer:null};
 const fmtMoney=new Intl.NumberFormat("zh-TW",{maximumFractionDigits:0});
 const dateFmt=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"});
+state.focus=todayKey();
 
 function todayKey(){const p=Object.fromEntries(dateFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;}
 function key(y,m,d){return String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
