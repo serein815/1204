@@ -259,3 +259,117 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .toast { bottom: 82px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Product concept composition from the Finote reference board. */
+.presentation-shell { width: min(1628px, calc(100% - 96px)); margin: 32px auto 20px; }
+.presentation-header { min-height: 58px; display: flex; justify-content: space-between; align-items: flex-start; margin: 0 12px 22px; }
+.presentation-kicker { margin: 0 0 7px; color: #777; font-size: 12px; font-weight: 700; letter-spacing: .18em; }
+.presentation-header h1 { margin: 0; color: #303030; font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+.responsive-label { margin: 17px 0 0; color: #888; font-size: 10px; letter-spacing: .04em; }
+.responsive-label span { padding: 0 5px; }
+.app-stage { display: grid; grid-template-columns: minmax(0,1288px) 300px; gap: 40px; align-items: stretch; }
+.app-stage:not(.has-device) { grid-template-columns: minmax(0,1fr); }
+.app-stage:not(.has-device) .device-preview { display: none; }
+.app-shell { width: 100%; max-width: 1288px; height: 850px; min-height: 850px; margin: 0; grid-template-columns: 228px minmax(0,1fr); overflow: hidden; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 22px 60px #00000012; }
+.sidebar { position: relative; top: auto; width: auto; height: 100%; min-height: 0; padding: 26px 16px 20px; }
+.brand-mark.small svg { width: 25px; height: 25px; fill: none; stroke: #222; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.side-section-break { margin-top: 23px; }
+.nav-section { margin: 27px 10px 2px; color: #8c8c8c; font-size: 10px; font-weight: 600; }
+.main-column { grid-column: 2; min-width: 0; padding: 0 24px 22px; }
+.topbar { min-height: 88px; }
+.topbar-main h1 { margin: 0; font-size: 20px; letter-spacing: -.035em; }
+.topbar-main p { margin: 6px 0 0; color: #999; font-size: 11px; }
+.mobile-brand { display: none; }
+.header-tools { gap: 24px; }
+.header-tool, .profile-button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; color: #777; background: #f4f4f4; font-size: 18px; }
+.notification-tool { color: #aaa; background: #f7f7f7; }
+.profile-wrap { position: relative; }
+.profile-button { width: 38px; height: 38px; background: #e9e9e9; }
+.profile-button .avatar { width: 100%; height: 100%; flex: 0 0 100%; background: transparent; }
+.profile-menu { position: absolute; z-index: 30; top: 46px; right: 0; width: 190px; padding: 13px; border: 1px solid #eee; border-radius: 13px; background: #fff; box-shadow: 0 12px 35px #0002; }
+.profile-menu strong, .profile-menu small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu strong { font-size: 12px; }
+.profile-menu small { margin: 4px 0 11px; color: #999; font-size: 10px; }
+.profile-menu button { width: 100%; padding: 9px 4px 3px; border: 0; border-top: 1px solid #eee; color: #333; background: #fff; text-align: left; font-size: 11px; }
+.view { padding-top: 18px; }
+.view-heading { margin-bottom: 10px; }
+.overview-heading-actions { display: flex; align-items: center; gap: 12px; }
+.overview-heading-actions .period-controls { min-width: 194px; justify-content: space-between; }
+.overview-period-switch { display: flex; align-items: center; width: 175px; height: 32px; padding: 3px; margin: 0 0 15px; border: 1px solid #e8e8e8; border-radius: 10px; background: #fff; }
+.overview-period-switch button { flex: 1; height: 24px; border: 0; border-radius: 7px; color: #777; background: transparent; font-size: 11px; }
+.overview-period-switch button.is-active { color: #222; background: #e9e9e9; font-weight: 700; }
+.summary-grid { margin-top: 0; }
+.period-controls { background: #f7f7f7; }
+.overview-add { min-width: 154px; }
+.summary-grid, .chart-grid, .bottom-grid { gap: 12px; }
+.summary-grid { margin-top: 0; }
+.chart-panel { min-height: 251px; }
+.bottom-grid { grid-template-columns: minmax(0,1.25fr) minmax(280px,.85fr); }
+.device-preview { align-self: end; width: 300px; height: 610px; margin: 0 0 25px; padding: 8px; border: 1px solid #161616; border-radius: 41px; background: #222; box-shadow: 0 16px 28px #0002; }
+.device-screen { position: relative; width: 100%; height: 100%; overflow: hidden; padding: 12px 11px 45px; border-radius: 31px; color: #292929; background: #fff; }
+.phone-status { display: flex; justify-content: space-between; padding: 1px 4px 9px; color: #333; font-size: 8px; font-weight: 700; }
+.phone-topbar { display: flex; align-items: center; justify-content: space-between; margin: 5px 2px 15px; }
+.phone-topbar strong { font-size: 18px; letter-spacing: -.04em; }
+.phone-topbar > span { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: #ededed; font-size: 10px; }
+.device-screen > h2 { margin: 0 4px 11px; font-size: 12px; }
+.phone-period { display: grid; grid-template-columns: repeat(3,1fr); align-items: center; height: 32px; margin-bottom: 10px; border-radius: 10px; background: #f2f2f2; text-align: center; color: #999; font-size: 9px; }
+.phone-period b { display: grid; place-items: center; height: 26px; border-radius: 8px; color: #333; background: #fff; }
+.phone-add { display: grid; place-items: center; height: 40px; margin-bottom: 10px; border-radius: 10px; color: #fff; background: #111; font-size: 11px; font-weight: 650; }
+.phone-balance, .phone-card { overflow: hidden; border: 1px solid #e9e9e9; border-radius: 13px; background: #fff; }
+.phone-balance { padding: 12px 13px 0; }
+.phone-balance small { display: block; color: #999; font-size: 9px; }
+.phone-balance > strong { display: block; margin: 6px 0 8px; font-size: 22px; letter-spacing: -.03em; }
+.phone-balance > div { display: flex; justify-content: space-between; margin: 0 -13px; padding: 9px 13px; border-top: 1px solid #eee; font-size: 8px; }
+.phone-card { margin-top: 11px; padding: 12px; }
+.phone-card > strong, .phone-recent > strong { font-size: 10px; }
+.phone-chart-row { display: grid; grid-template-columns: 94px 1fr; align-items: center; gap: 6px; margin-top: 15px; }
+.phone-donut { position: relative; display: grid; place-items: center; width: 76px; height: 76px; margin: auto; border-radius: 50%; background: conic-gradient(#282828 0 42%,#555 42% 63%,#818181 63% 81%,#aaa 81% 93%,#d0d0d0 93%); }
+.phone-donut::before { content: ""; position: absolute; width: 51px; height: 51px; border-radius: 50%; background: white; }
+.phone-donut span { z-index: 1; font-size: 8px; font-weight: 650; }
+.phone-legend { display: grid; gap: 9px; color: #555; font-size: 8px; }
+.phone-legend i { float: right; color: #777; font-style: normal; }
+.phone-details { display: block; margin: 10px 0 0; color: #888; text-align: center; font-size: 8px; }
+.phone-recent { margin-top: 12px; }
+.phone-recent > div { display: flex; justify-content: space-between; gap: 5px; padding: 12px 1px; border-bottom: 1px solid #eee; color: #555; font-size: 8px; }
+.phone-recent > div b { white-space: nowrap; }
+.phone-nav { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4,1fr); height: 42px; padding-top: 5px; border-top: 1px solid #eee; background: #fff; text-align: center; color: #444; font-size: 11px; }
+.phone-nav span { display: grid; gap: 1px; justify-items: center; }
+.phone-nav small { color: #999; font-size: 7px; }
+@media (max-width: 1670px) and (min-width: 901px) {
+  .presentation-shell { width: calc(100% - 64px); }
+  .app-stage, .app-stage:not(.has-device) { display: block; }
+  .device-preview { display: none; }
+  .app-shell { max-width: none; }
+}
+@media (max-width: 900px) {
+  .presentation-shell { width: 100%; margin: 0; }
+  .presentation-header, .device-preview { display: none; }
+  .app-stage, .app-stage:not(.has-device) { display: block; }
+  .app-shell { width: 100%; max-width: none; height: auto; min-height: 100vh; margin: 0; display: block; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+  .sidebar { display: none; }
+  .main-column { padding: 0 24px 34px; }
+  .topbar { min-height: 66px; }
+  .topbar-main { display: none; }
+  .mobile-brand { display: inline-block; color: #222; text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: -.04em; }
+  .header-tools { gap: 8px; }
+  .header-tool { display: none; }
+  .profile-button { width: 34px; height: 34px; }
+  .view { padding-top: 19px; }
+  #view-overview.view.is-visible { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #view-overview .view-heading { display: contents; }
+  #view-overview .view-heading > div:first-child { order: 1; }
+  #view-overview .overview-period-switch { order: 2; width: 100%; margin: 0; }
+  #view-overview .overview-heading-actions { order: 3; width: 100%; }
+  #view-overview .overview-heading-actions .period-controls { display: none; }
+  #view-overview .overview-add { width: 100%; }
+  #view-overview .summary-grid { order: 4; }
+  #view-overview .chart-grid { order: 5; }
+  #view-overview .bottom-grid { order: 6; }
+}
+@media (max-width: 680px) {
+  .main-column { padding: 0 15px 27px; }
+  #view-overview .view-heading { align-items: flex-start; }
+  #view-overview .period-controls { border-radius: 10px; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .balance-card { grid-column: 1 / -1; }
+}

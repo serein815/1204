@@ -29,43 +29,45 @@
       <div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div>
     </main>
 
-    <div id="app-shell" class="app-shell" hidden>
+    <main id="app-presentation" class="presentation-shell" hidden>
+      <header class="presentation-header">
+        <div><p class="presentation-kicker">FINOTE / PRODUCT CONCEPT</p><h1>把每一筆日常，都記得剛剛好</h1></div>
+        <p class="responsive-label">RESPONSIVE WEB <span>•</span> DESKTOP + MOBILE</p>
+      </header>
+      <div id="app-stage" class="app-stage">
+      <div id="app-shell" class="app-shell" hidden>
       <aside class="sidebar">
-        <a class="brand" href="#overview" aria-label="Finote 首頁"><span class="brand-mark small"><span>f</span></span><span>finote</span></a>
+        <a class="brand" href="#overview" aria-label="Finote 首頁"><span class="brand-mark small"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 12l4 3 6-10"/><path d="M15 5h4v4"/></svg></span><span>finote</span></a>
         <p class="side-caption">STUDENT FINANCE</p>
         <nav class="side-nav" aria-label="主要導覽">
           <button class="nav-item is-active" data-route="overview"><span class="nav-icon">⌂</span>總覽</button>
           <button class="nav-item" data-route="calendar"><span class="nav-icon">▦</span>日曆</button>
           <button class="nav-item" data-route="records"><span class="nav-icon">↕</span>收支紀錄</button>
+          <span class="nav-section">管理</span>
           <button class="nav-item" data-route="categories"><span class="nav-icon">◇</span>類別設定</button>
         </nav>
         <div class="sidebar-bottom">
-          <div class="user-chip"><span id="user-avatar" class="avatar">F</span><span><strong id="user-name">Finote 使用者</strong><small id="auth-mode-label">個人帳本</small></span></div>
+          <div class="user-chip"><span id="sidebar-user-avatar" class="avatar">F</span><span><strong id="sidebar-user-name">Finote 使用者</strong><small id="sidebar-auth-mode-label">個人帳本</small></span></div>
         </div>
       </aside>
 
       <div class="main-column">
         <header class="topbar">
-          <div><p class="eyebrow">FINOTE</p><h1 id="page-title">總覽</h1></div>
-          <div class="topbar-actions"><button id="sign-out" class="button button-outline sign-out-button" type="button"><span aria-hidden="true">↗</span>登出</button></div>
+          <a class="mobile-brand" href="#overview">finote</a>
+          <div class="topbar-main"><h1 id="page-title">總覽</h1><p>早安，今天也一起把收支照顧好。</p></div>
+          <div class="topbar-actions header-tools"><span class="header-tool" aria-hidden="true">⌕</span><span class="header-tool notification-tool" aria-hidden="true">♧</span><div class="profile-wrap"><button id="profile-toggle" class="profile-button" type="button" aria-label="開啟帳號選單" aria-expanded="false"><span id="user-avatar" class="avatar">F</span></button><div id="profile-menu" class="profile-menu" hidden><strong id="user-name">Finote 使用者</strong><small id="auth-mode-label">個人帳本</small><button id="sign-out" type="button"><span aria-hidden="true">↗</span>登出</button></div></div></div>
         </header>
         <div id="demo-banner" class="demo-banner" hidden>示範模式：資料只存在這個瀏覽器。設定 Firebase 後才能跨裝置同步。</div>
 
         <section id="view-overview" class="view is-visible" aria-labelledby="page-title">
           <div class="view-heading">
             <div><h2>收支概覽</h2><p>掌握每個月的收支節奏</p></div>
-            <div class="period-controls">
-              <label class="sr-only" for="period-mode">統計期間</label>
-              <select id="period-mode" class="period-mode"><option value="month">月</option><option value="day">日</option><option value="year">年</option></select>
-              <button id="period-prev" class="icon-button" aria-label="前一個期間">‹</button>
-              <input id="period-value" class="period-value" type="month" aria-label="選擇月份" />
-              <button id="period-next" class="icon-button" aria-label="後一個期間">›</button>
-            </div>
-            <button id="add-record-top" class="button button-dark overview-add"><span aria-hidden="true">＋</span>新增紀錄</button>
+            <div class="overview-heading-actions"><div class="period-controls"><button id="period-prev" class="icon-button" aria-label="前一個期間">‹</button><input id="period-value" class="period-value" type="month" aria-label="選擇月份" /><button id="period-next" class="icon-button" aria-label="後一個期間">›</button></div><button id="add-record-top" class="button button-dark overview-add"><span aria-hidden="true">＋</span>新增紀錄</button></div>
           </div>
+          <div class="overview-period-switch" role="group" aria-label="統計期間"><button type="button" data-overview-period="day">日</button><button type="button" data-overview-period="month" class="is-active">月</button><button type="button" data-overview-period="year">年</button><select id="period-mode" class="sr-only" aria-hidden="true" tabindex="-1"><option value="month">月</option><option value="day">日</option><option value="year">年</option></select></div>
 
           <div class="summary-grid">
-            <article class="summary-card balance-card"><div class="card-label"><span class="metric-icon">↗</span><span>期間結餘</span></div><strong id="total-balance" class="metric-value">NT$ 0</strong><span id="balance-subtitle" class="metric-sub">收入減去支出</span></article>
+            <article class="summary-card balance-card"><div class="card-label"><span class="metric-icon">↗</span><span id="balance-label">本月結餘</span></div><strong id="total-balance" class="metric-value">NT$ 0</strong><span id="balance-subtitle" class="metric-sub">收入減去支出</span></article>
             <article class="summary-card"><div class="card-label"><span class="metric-icon">＋</span><span>總收入</span></div><strong id="total-income" class="metric-value">NT$ 0</strong><span id="income-subtitle" class="metric-sub">0 筆收入</span></article>
             <article class="summary-card"><div class="card-label"><span class="metric-icon">−</span><span>總支出</span></div><strong id="total-expense" class="metric-value">NT$ 0</strong><span id="expense-subtitle" class="metric-sub">0 筆支出</span></article>
           </div>
@@ -89,7 +91,22 @@
 
         <nav class="mobile-nav" aria-label="手機主要導覽"><button class="mobile-nav-item is-active" data-route="overview"><span>⌂</span>總覽</button><button class="mobile-nav-item" data-route="calendar"><span>▦</span>日曆</button><button class="mobile-nav-item" data-route="records"><span>↕</span>紀錄</button><button class="mobile-nav-item" data-route="categories"><span>◇</span>設定</button></nav>
       </div>
-    </div>
+      </div>
+      <aside class="device-preview" aria-hidden="true">
+        <div class="device-screen">
+          <div class="phone-status"><span>9:41</span><span>● ●</span></div>
+          <div class="phone-topbar"><strong>finote</strong><span>林</span></div>
+          <h2>收支總覽</h2>
+          <div class="phone-period"><span>日</span><b>月</b><span>年</span></div>
+          <div class="phone-add">＋ 新增一筆收支</div>
+          <section class="phone-balance"><small>本月結餘</small><strong>NT$ 7,760</strong><div><span>收入 18,000</span><span>支出 10,240</span></div></section>
+          <section class="phone-card"><strong>支出類別</strong><div class="phone-chart-row"><div class="phone-donut"><span>10.2k</span></div><div class="phone-legend"><span>●　餐飲 <i>42%</i></span><span>●　交通 <i>21%</i></span><span>●　學習 <i>18%</i></span></div></div><small class="phone-details">查看類別明細 ›</small></section>
+          <section class="phone-recent"><strong>近期紀錄</strong><div><span>早餐・豆漿與飯糰</span><b>−65</b></div><div><span>校園打工薪資</span><b>＋2,400</b></div></section>
+          <div class="phone-nav"><span>⌂<small>總覽</small></span><span>▦<small>日曆</small></span><span>↕<small>紀錄</small></span><span>◇<small>設定</small></span></div>
+        </div>
+      </aside>
+      </div>
+    </main>
 
     <dialog id="record-dialog" class="dialog"><form id="record-form" method="dialog" novalidate><div class="dialog-heading"><div><p class="eyebrow">TRANSACTION</p><h2 id="record-dialog-title">新增紀錄</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><div class="segmented" role="group" aria-label="收支類型"><button type="button" class="segment is-selected" data-type="expense">支出</button><button type="button" class="segment" data-type="income">收入</button></div><input id="record-type" type="hidden" value="expense" /><label class="field-label" for="record-amount">金額 <span class="required">必填</span></label><div class="amount-field"><span>NT$</span><input id="record-amount" inputmode="numeric" autocomplete="off" placeholder="0" required /></div><p class="field-error" id="amount-error"></p><label class="field-label" for="record-category">類別 <span class="required">必填</span></label><select id="record-category" required></select><label class="field-label" for="record-date">日期</label><input id="record-date" type="date" required /><label class="field-label" for="record-description">來源／備註 <span class="optional">選填</span></label><input id="record-description" maxlength="120" placeholder="例如：午餐、校園打工薪資" /><label class="field-label" for="record-photo">照片憑證 <span class="optional">選填 · 每筆一張</span></label><input id="record-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" /><p class="file-help">照片會在本機縮小並壓縮，再保存到個人 Firestore 資料中；最大 700 KiB。</p><div id="photo-preview" class="photo-preview" hidden><img id="photo-preview-image" alt="收支照片預覽" /><button id="remove-photo" type="button" class="text-button">移除照片</button></div><p id="record-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button id="save-record" type="submit" class="button button-dark">儲存紀錄</button></div><input id="record-id" type="hidden" /></form></dialog>
 
@@ -97,6 +114,6 @@
 
     <dialog id="detail-dialog" class="dialog small-dialog"><div id="detail-content"></div><div class="dialog-actions detail-actions"><button id="delete-record" type="button" class="button button-danger-outline">刪除</button><span class="dialog-spacer"></span><button id="edit-record" type="button" class="button button-outline">編輯</button><button class="button button-dark" type="button" data-close-dialog>完成</button></div></dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="app.js?v=calendar-fix-2"></script>
+    <script type="module" src="app.js?v=concept-layout-3"></script>
   </body>
 </html>

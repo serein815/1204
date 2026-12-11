@@ -68,6 +68,7 @@ function updatePeriodInputs(){
     else{input.type="month";input.value=p.year+"-"+String(p.month).padStart(2,"0");}
   }
   $("#period-mode").value=state.period;$("#records-period-mode").value=state.period;
+  $$("[data-overview-period]").forEach(b=>b.classList.toggle("is-active",b.dataset.overviewPeriod===state.period));
 }
 function changePeriod(mode,value){
   state.period=mode;
@@ -80,9 +81,9 @@ function subscribeRows(){
 }
 function startApp(user,mode,store){
   state.stopRows?.();state.stopCats?.();state.user=user;state.mode=mode;state.store=store;state.rows=[];state.categories=[];
-  $("#login-screen").hidden=true;$("#app-shell").hidden=false;$("#demo-banner").hidden=mode!=="demo";
-  $("#user-name").textContent=user.displayName||"Finote 使用者";$("#auth-mode-label").textContent=mode==="demo"?"示範資料 · 僅此裝置":"Google 帳號 · 個人帳本";
-  $("#user-avatar").innerHTML=user.photoURL?"<img src=\""+esc(user.photoURL)+"\" alt=\"\" />":esc((user.displayName||"F").slice(0,1));
+  $("#login-screen").hidden=true;$("#app-presentation").hidden=false;$("#app-shell").hidden=false;$("#demo-banner").hidden=mode!=="demo";
+  const name=user.displayName||"Finote 使用者",modeLabel=mode==="demo"?"示範資料 · 僅此裝置":"Google 帳號 · 個人帳本",avatar=user.photoURL?"<img src=\""+esc(user.photoURL)+"\" alt=\"\" />":esc((user.displayName||"F").slice(0,1));
+  $("#user-name").textContent=name;$("#auth-mode-label").textContent=modeLabel;$("#sidebar-user-name").textContent=name;$("#sidebar-auth-mode-label").textContent=modeLabel;$("#user-avatar").innerHTML=avatar;$("#sidebar-user-avatar").innerHTML=avatar;
   store.ensure().then(()=>{state.stopCats=store.watchCats(rows=>{state.categories=rows;renderAll();},e=>toast(errorText(e)));subscribeRows();navigate(state.view);}).catch(e=>toast(errorText(e)));
 }
 function stopApp(){state.stopRows?.();state.stopCats?.();state.stopRows=null;state.stopCats=null;state.store=null;state.rows=[];state.categories=[];state.user=null;}
@@ -96,7 +97,7 @@ function initialize(){
   import("./firebase-client.js").then(fb=>{
     $("#google-sign-in").addEventListener("click",async()=>{const hint=$("#login-hint");hint.textContent="正在開啟 Google 登入…";try{await fb.signIn();hint.textContent="";}catch(e){hint.textContent=errorText(e);}});
     $("#sign-out").addEventListener("click",()=>fb.signOutUser().catch(e=>toast(errorText(e))));
-    fb.subscribeAuth(user=>{if(!user){stopApp();$("#app-shell").hidden=true;$("#login-screen").hidden=false;return;}startApp(user,"firebase",firebaseStore(fb,user.uid));});
+    fb.subscribeAuth(user=>{if(!user){stopApp();$("#app-presentation").hidden=true;$("#app-shell").hidden=true;$("#login-screen").hidden=false;return;}startApp(user,"firebase",firebaseStore(fb,user.uid));});
   }).catch(e=>{$("#login-hint").textContent="Firebase SDK 載入失敗："+errorText(e);});
 }
 function firebaseStore(fb,uid){return{
@@ -115,6 +116,7 @@ function renderSummary(){
   const inc=income.reduce((s,r)=>s+Number(r.amountTwd),0),exp=expense.reduce((s,r)=>s+Number(r.amountTwd),0);
   $("#total-income").textContent=cash(inc);$("#total-expense").textContent=cash(exp);$("#total-balance").textContent=(inc-exp<0?"− ":"")+cash(inc-exp);
   $("#income-subtitle").textContent=income.length+" 筆收入";$("#expense-subtitle").textContent=expense.length+" 筆支出";
+  $("#balance-label").textContent=state.period==="day"?"當日結餘":state.period==="year"?"本年結餘":"本月結餘";
   const label=periodLabel();$("#balance-subtitle").textContent=label+" · 收入減去支出";$("#expense-period-label").textContent=label;$("#income-period-label").textContent=label;
 }
 function renderOneChart(selector,type){
@@ -189,6 +191,7 @@ function renderCategories(){
 
 function navigate(route){
   state.view=["overview","calendar","records","categories"].includes(route)?route:"overview";
+  $("#app-stage").classList.toggle("has-device",state.view==="overview");
   const titles={overview:"總覽",calendar:"日曆",records:"收支紀錄",categories:"類別設定"};
   $("#page-title").textContent=titles[state.view];
   $$(".view").forEach(v=>v.classList.toggle("is-visible",v.id==="view-"+state.view));
@@ -298,6 +301,9 @@ async function removeCategory(id){
 
 function attachEvents(){
   $$("[data-route]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.route)));
+  $("#profile-toggle").addEventListener("click",()=>{const menu=$("#profile-menu"),open=menu.hidden;menu.hidden=!open;$("#profile-toggle").setAttribute("aria-expanded",String(open));});
+  document.addEventListener("click",e=>{if(!e.target.closest(".profile-wrap")){$("#profile-menu").hidden=true;$("#profile-toggle").setAttribute("aria-expanded","false");}});
+  $$("[data-overview-period]").forEach(b=>b.addEventListener("click",()=>changePeriod(b.dataset.overviewPeriod)));
   $("#add-record-top").addEventListener("click",()=>openRecord());
   $$("[data-add-record]").forEach(b=>b.addEventListener("click",()=>openRecord(null,state.focus)));
   $("#calendar-full").addEventListener("click",()=>navigate("calendar"));
