@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111111" />
+    <meta name="description" content="Finote 學生記帳，輕鬆掌握每一筆收支。" />
+    <title>Finote｜學生記帳</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="login-screen" class="login-screen" hidden>
+      <section class="login-card">
+        <div class="brand-mark" aria-hidden="true"><span>f</span></div>
+        <p class="eyebrow">FINOTE · STUDENT FINANCE</p>
+        <h1>把每一筆日常<br />都記得剛剛好</h1>
+        <p class="login-copy">簡單記下收入與支出，清楚看見自己的生活節奏。</p>
+        <button id="google-sign-in" class="button button-dark button-wide" type="button">
+          <span class="google-g" aria-hidden="true">G</span><span>使用 Google 登入</span>
+        </button>
+        <button id="demo-sign-in" class="button button-outline button-wide" type="button" hidden>先試用示範資料</button>
+        <p id="login-hint" class="form-hint"></p>
+        <p id="setup-hint" class="setup-hint" hidden>Firebase 尚未設定。請在 <code>firebase-config.js</code> 填入專案設定，再啟用 Google 登入與 Firestore。</p>
+        <p class="login-foot">你的帳務資料只會供你本人查看。</p>
+      </section>
+      <div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div>
+    </main>
+
+    <div id="app-shell" class="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="Finote 首頁"><span class="brand-mark small"><span>f</span></span><span>finote</span></a>
+        <p class="side-caption">PERSONAL FINANCE</p>
+        <nav class="side-nav" aria-label="主要導覽">
+          <button class="nav-item is-active" data-route="overview"><span class="nav-icon">⌂</span>總覽</button>
+          <button class="nav-item" data-route="calendar"><span class="nav-icon">▦</span>日曆</button>
+          <button class="nav-item" data-route="records"><span class="nav-icon">↕</span>收支紀錄</button>
+          <button class="nav-item" data-route="categories"><span class="nav-icon">◇</span>類別設定</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="user-chip"><span id="user-avatar" class="avatar">F</span><span><strong id="user-name">Finote 使用者</strong><small id="auth-mode-label">個人帳本</small></span></div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div><p class="eyebrow">FINOTE</p><h1 id="page-title">總覽</h1></div>
+          <div class="topbar-actions"><button id="add-record-top" class="button button-dark"><span aria-hidden="true">＋</span>新增紀錄</button><button id="sign-out" class="icon-button" aria-label="登出" title="登出">↗</button></div>
+        </header>
+        <div id="demo-banner" class="demo-banner" hidden>示範模式：資料只存在這個瀏覽器。設定 Firebase 後才能跨裝置同步。</div>
+
+        <section id="view-overview" class="view is-visible" aria-labelledby="page-title">
+          <div class="view-heading">
+            <div><h2>收支概覽</h2><p>掌握每個月的收支節奏</p></div>
+            <div class="period-controls">
+              <label class="sr-only" for="period-mode">統計期間</label>
+              <select id="period-mode" class="period-mode"><option value="month">月</option><option value="day">日</option><option value="year">年</option></select>
+              <button id="period-prev" class="icon-button" aria-label="前一個期間">‹</button>
+              <input id="period-value" class="period-value" type="month" aria-label="選擇月份" />
+              <button id="period-next" class="icon-button" aria-label="後一個期間">›</button>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card balance-card"><div class="card-label"><span class="metric-icon">↗</span><span>期間結餘</span></div><strong id="total-balance" class="metric-value">NT$ 0</strong><span id="balance-subtitle" class="metric-sub">收入減去支出</span></article>
+            <article class="summary-card"><div class="card-label"><span class="metric-icon">＋</span><span>總收入</span></div><strong id="total-income" class="metric-value">NT$ 0</strong><span id="income-subtitle" class="metric-sub">0 筆收入</span></article>
+            <article class="summary-card"><div class="card-label"><span class="metric-icon">−</span><span>總支出</span></div><strong id="total-expense" class="metric-value">NT$ 0</strong><span id="expense-subtitle" class="metric-sub">0 筆支出</span></article>
+          </div>
+
+          <div class="chart-grid">
+            <section class="panel chart-panel"><div class="panel-heading"><div><h2>支出類別</h2><p>點選類別查看期間總額</p></div><span class="panel-period" id="expense-period-label"></span></div><div id="expense-chart" class="chart-content"></div></section>
+            <section class="panel chart-panel"><div class="panel-heading"><div><h2>收入來源</h2><p>點選類別查看期間總額</p></div><span class="panel-period" id="income-period-label"></span></div><div id="income-chart" class="chart-content"></div></section>
+          </div>
+
+          <div class="bottom-grid">
+            <section class="panel recent-panel"><div class="panel-heading"><div><h2>近期紀錄</h2><p>依日期排序</p></div><button class="text-button" data-route="records">查看全部 <span aria-hidden="true">›</span></button></div><div id="recent-list" class="record-list compact-list"></div></section>
+            <section class="panel mini-calendar-panel"><div class="panel-heading"><div><h2 id="mini-calendar-title">本月日曆</h2><p>點選日期查看當日收支</p></div><button id="calendar-full" class="text-button">完整日曆 ›</button></div><div id="mini-calendar"></div></section>
+          </div>
+        </section>
+
+        <section id="view-calendar" class="view" aria-labelledby="page-title"><div class="view-heading"><div><h2>收支日曆</h2><p>選擇日期，查看當天的紀錄與結餘</p></div><div class="period-controls"><button id="calendar-prev" class="icon-button" aria-label="前一個月">‹</button><strong id="calendar-month-label" class="period-value"></strong><button id="calendar-next" class="icon-button" aria-label="後一個月">›</button></div></div><div class="calendar-page-grid"><section class="panel"><div id="full-calendar"></div></section><section class="panel day-summary"><p class="eyebrow">選擇日期</p><h2 id="selected-date-title"></h2><div class="day-total-row"><span>收入</span><strong id="day-income">NT$ 0</strong></div><div class="day-total-row"><span>支出</span><strong id="day-expense">NT$ 0</strong></div><div class="day-total-row day-balance"><span>結餘</span><strong id="day-balance">NT$ 0</strong></div><div id="day-record-list" class="record-list"></div><button class="button button-dark button-wide" data-add-record>＋ 新增這一天的紀錄</button></section></div></section>
+
+        <section id="view-records" class="view" aria-labelledby="page-title"><div class="view-heading"><div><h2>收支紀錄</h2><p>查看並管理所選期間的每一筆收支</p></div><div class="period-controls"><select id="records-period-mode" class="period-mode"><option value="month">月</option><option value="day">日</option><option value="year">年</option></select><input id="records-period-value" class="period-value" type="month" /></div></div><section class="panel records-panel"><div class="records-toolbar"><div id="records-count" class="records-count"></div><div class="type-filter" role="group" aria-label="紀錄類型"><button class="filter-button is-selected" data-filter="all">全部</button><button class="filter-button" data-filter="expense">支出</button><button class="filter-button" data-filter="income">收入</button></div></div><div id="records-list" class="record-list"></div></section></section>
+
+        <section id="view-categories" class="view" aria-labelledby="page-title"><div class="view-heading"><div><h2>類別設定</h2><p>依照你的記帳習慣整理收入與支出類別</p></div><button id="add-category" class="button button-dark">＋新增類別</button></div><div class="category-grid"><section class="panel"><div class="panel-heading"><div><h2>支出類別</h2><p>預設類別不可刪除，可改名</p></div></div><div id="expense-categories" class="category-list"></div></section><section class="panel"><div class="panel-heading"><div><h2>收入類別</h2><p>預設類別不可刪除，可改名</p></div></div><div id="income-categories" class="category-list"></div></section></div></section>
+
+        <nav class="mobile-nav" aria-label="手機主要導覽"><button class="mobile-nav-item is-active" data-route="overview"><span>⌂</span>總覽</button><button class="mobile-nav-item" data-route="calendar"><span>▦</span>日曆</button><button class="mobile-nav-item" data-route="records"><span>↕</span>紀錄</button><button class="mobile-nav-item" data-route="categories"><span>◇</span>設定</button></nav>
+      </div>
+    </div>
+
+    <dialog id="record-dialog" class="dialog"><form id="record-form" method="dialog" novalidate><div class="dialog-heading"><div><p class="eyebrow">TRANSACTION</p><h2 id="record-dialog-title">新增紀錄</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><div class="segmented" role="group" aria-label="收支類型"><button type="button" class="segment is-selected" data-type="expense">支出</button><button type="button" class="segment" data-type="income">收入</button></div><input id="record-type" type="hidden" value="expense" /><label class="field-label" for="record-amount">金額 <span class="required">必填</span></label><div class="amount-field"><span>NT$</span><input id="record-amount" inputmode="numeric" autocomplete="off" placeholder="0" required /></div><p class="field-error" id="amount-error"></p><label class="field-label" for="record-category">類別 <span class="required">必填</span></label><select id="record-category" required></select><label class="field-label" for="record-date">日期</label><input id="record-date" type="date" required /><label class="field-label" for="record-description">來源／備註 <span class="optional">選填</span></label><input id="record-description" maxlength="120" placeholder="例如：午餐、校園打工薪資" /><label class="field-label" for="record-photo">照片憑證 <span class="optional">選填 · 每筆一張</span></label><input id="record-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" /><p class="file-help">照片會在本機縮小並壓縮，再保存到個人 Firestore 資料中；最大 700 KiB。</p><div id="photo-preview" class="photo-preview" hidden><img id="photo-preview-image" alt="收支照片預覽" /><button id="remove-photo" type="button" class="text-button">移除照片</button></div><p id="record-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button id="save-record" type="submit" class="button button-dark">儲存紀錄</button></div><input id="record-id" type="hidden" /></form></dialog>
+
+    <dialog id="category-dialog" class="dialog small-dialog"><form id="category-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">CATEGORY</p><h2 id="category-dialog-title">新增類別</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><input id="category-id" type="hidden" /><label class="field-label" for="category-type">類型</label><select id="category-type"><option value="expense">支出</option><option value="income">收入</option></select><label class="field-label" for="category-name">類別名稱</label><input id="category-name" maxlength="20" required /><p id="category-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button type="submit" class="button button-dark">儲存</button></div></form></dialog>
+
+    <dialog id="detail-dialog" class="dialog small-dialog"><div id="detail-content"></div><div class="dialog-actions detail-actions"><button id="delete-record" type="button" class="button button-danger-outline">刪除</button><span class="dialog-spacer"></span><button id="edit-record" type="button" class="button button-outline">編輯</button><button class="button button-dark" type="button" data-close-dialog>完成</button></div></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

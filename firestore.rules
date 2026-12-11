@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // =============================================================
+    // Assumed Data Model
+    //
+    // users/{uid}/categories/{categoryId}
+    //   name: string (1-20 chars)
+    //   type: "income" | "expense"
+    //   isDefault: bool
+    //   active: bool
+    //   createdAt, updatedAt: timestamp
+    //
+    // users/{uid}/transactions/{transactionId}
+    //   type: "income" | "expense"
+    //   amountTwd: positive integer, <= 999,999,999
+    //   categoryId: string referencing a same-user category of same type
+    //   transactionDate: YYYY-MM-DD string (Taipei calendar date)
+    //   description: string (0-120 chars)
+    //   createdAt, updatedAt: timestamp
+    //
+    // users/{uid}/transactions/{transactionId}/attachments/receipt
+    //   contentType: "image/jpeg" | "image/webp"
+    //   encoding: "base64"
+    //   dataBase64: string (1-716,800 chars)
+    //   compressedBytes: positive integer <= 525,000
+    //   createdAt, updatedAt: timestamp
+    //
+    // All documents are scoped by the UID in their path. There is no public
+    // profile or cross-user sharing in this application.
+    // =============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isDocOwner(uid) {
+      return isOwner(uid);
+    }
+
+    // Documents do not store a uid field; ownership is exclusively path-based.
+    function uidUnchanged(data, uid) {
+      return !('uid' in data) || data.uid == uid;
+    }
+
+    function uidNotModified(data) {
+      return !('uid' in data) || data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function validName(value) {
+      return value is string && value.size() >= 1 && value.size() <= 20;
+    }
+
+    function validDateKey(value) {
+      // Format validation only; the client also validates real calendar dates.
+      return value is string && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isDefaultCategoryId(categoryId) {
+      return categoryId in [
+        'expense-food', 'expense-transport', 'expense-study',
+        'expense-entertainment', 'expense-living',
+        'income-allowance', 'income-work', 'income-scholarship'
+      ];
+    }
+
+    function isExpectedDefault(categoryId, data) {
+      return (categoryId == 'expense-food' && data.name == '餐飲' && data.type == 'expense') ||
+        (categoryId == 'expense-transport' && data.name == '交通' && data.type == 'expense') ||
+        (categoryId == 'expense-study' && data.name == '學習' && data.type == 'expense') ||
+        (categoryId == 'expense-entertainment' && data.name == '娛樂' && data.type == 'expense') ||
+        (categoryId == 'expense-living' && data.name == '生活' && data.type == 'expense') ||
+        (categoryId == 'income-allowance' && data.name == '零用錢' && data.type == 'income') ||
+        (categoryId == 'income-work' && data.name == '打工' && data.type == 'income') ||
+        (categoryId == 'income-scholarship' && data.name == '獎學金' && data.type == 'income');
+    }
+
+    function isValidCategory(data, categoryId, creating) {
+      let fields = ['name', 'type', 'isDefault', 'active', 'createdAt', 'updatedAt'];
+      let schema = hasRequiredFields(data, fields) &&
+        hasOnlyAllowedFields(data, fields) &&
+        validName(data.name) &&
+        data.type in ['income', 'expense'] &&
+        data.isDefault is bool &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        uidUnchanged(data, request.auth.uid);
+
+      let createRules = creating &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        data.active == true &&
+        ((data.isDefault == true && isExpectedDefault(categoryId, data)) ||
+         (data.isDefault == false && !isDefaultCategoryId(categoryId)));
+
+      let updateRules = !creating &&
+        data.createdAt == resource.data.createdAt &&
+        data.updatedAt == request.time &&
+        data.type == resource.data.type &&
+        data.isDefault == resource.data.isDefault &&
+        (data.isDefault == false || data.active == true) &&
+        uidNotModified(data);
+
+      return schema && (createRules || updateRules);
+    }
+
+    function validCategoryReference(uid, categoryId, transactionType) {
+      let path = /databases/$(database)/documents/users/$(uid)/categories/$(categoryId);
+      return categoryId is string &&
+        exists(path) &&
+        get(path).data.type == transactionType &&
+        get(path).data.active == true;
+    }
+
+    function isValidTransaction(data, uid, creating) {
+      let fields = ['type', 'amountTwd', 'categoryId', 'transactionDate', 'description', 'createdAt', 'updatedAt'];
+      let schema = hasRequiredFields(data, fields) &&
+        hasOnlyAllowedFields(data, fields) &&
+        data.type in ['income', 'expense'] &&
+        data.amountTwd is int &&
+        data.amountTwd >= 1 &&
+        data.amountTwd <= 999999999 &&
+        validDateKey(data.transactionDate) &&
+        data.description is string &&
+        data.description.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        validCategoryReference(uid, data.categoryId, data.type) &&
+        uidUnchanged(data, uid);
+
+      let createRules = creating &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+
+      let updateRules = !creating &&
+        data.createdAt == resource.data.createdAt &&
+        data.updatedAt == request.time &&
+        uidNotModified(data);
+
+      return schema && (createRules || updateRules);
+    }
+
+    function isValidReceipt(data, creating) {
+      let fields = ['contentType', 'encoding', 'dataBase64', 'compressedBytes', 'createdAt', 'updatedAt'];
+      let schema = hasRequiredFields(data, fields) &&
+        hasOnlyAllowedFields(data, fields) &&
+        data.contentType in ['image/jpeg', 'image/webp'] &&
+        data.encoding == 'base64' &&
+        data.dataBase64 is string &&
+        data.dataBase64.size() >= 1 &&
+        data.dataBase64.size() <= 716800 &&
+        data.compressedBytes is int &&
+        data.compressedBytes >= 1 &&
+        data.compressedBytes <= 525000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+
+      let createRules = creating &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+
+      let updateRules = !creating &&
+        data.createdAt == resource.data.createdAt &&
+        data.updatedAt == request.time;
+
+      return schema && (createRules || updateRules);
+    }
+
+    match /users/{uid}/categories/{categoryId} {
+      allow read: if isDocOwner(uid);
+      allow create: if isOwner(uid) && isValidCategory(request.resource.data, categoryId, true);
+      allow update: if isOwner(uid) && isValidCategory(request.resource.data, categoryId, false);
+      // Default category protection is enforced here as well as in the UI.
+      allow delete: if isOwner(uid) && resource.data.isDefault == false;
+    }
+
+    match /users/{uid}/transactions/{transactionId} {
+      allow read: if isDocOwner(uid);
+      allow create: if isOwner(uid) && isValidTransaction(request.resource.data, uid, true);
+      allow update: if isOwner(uid) && isValidTransaction(request.resource.data, uid, false);
+      // Prevent deleting a parent transaction while its receipt still exists.
+      allow delete: if isOwner(uid) &&
+        !existsAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(transactionId)/attachments/receipt);
+
+      match /attachments/{attachmentId} {
+        allow read: if isDocOwner(uid) && attachmentId == 'receipt';
+        allow create: if isOwner(uid) &&
+          attachmentId == 'receipt' &&
+          existsAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(transactionId)) &&
+          isValidReceipt(request.resource.data, true);
+        allow update: if isOwner(uid) &&
+          attachmentId == 'receipt' &&
+          exists(/databases/$(database)/documents/users/$(uid)/transactions/$(transactionId)) &&
+          isValidReceipt(request.resource.data, false);
+        allow delete: if isOwner(uid) && attachmentId == 'receipt';
+      }
+    }
+
+    // Deny every path not explicitly granted above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
