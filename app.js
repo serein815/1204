@@ -155,7 +155,7 @@ function renderCalendar(selector,full){
   const labels=["日","一","二","三","四","五","六"],html=labels.map(x=>"<span class=\"calendar-weekday\" aria-hidden=\"true\">"+x+"</span>");
   const today=todayKey();
   for(let i=0;i<42;i++){
-    const n=i-offset+1,date=n<1?addDays(monthKey,n-1):key(p.year,p.month,n),d=parts(date).day;
+    const n=i-offset+1,date=addDays(monthKey,n-1),d=parts(date).day;
     const outside=date.slice(0,7)!==monthKey.slice(0,7),selected=date===state.focus,has=state.rows.some(r=>r.transactionDate===date);
     const cl=["calendar-day",selected?"is-selected":"",date===today?"is-today":"",has?"has-record":"",outside?"is-outside":""].filter(Boolean).join(" ");
     html.push("<button type=\"button\" class=\""+cl+"\" data-calendar-date=\""+date+"\" aria-label=\""+fullDate(date)+(has?"，有紀錄":"")+"\" aria-pressed=\""+selected+"\">"+d+"</button>");
