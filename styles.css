@@ -261,7 +261,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 /* Product concept composition from the Finote reference board. */
-.presentation-shell { width: min(1628px, calc(100% - 96px)); margin: 32px auto 20px; }
+.presentation-shell { width: 1628px; max-width: calc(100% - 70px); margin: 32px 0 20px max(35px, calc((100% - 1628px) / 2 + 10px)); }
 .presentation-header { min-height: 58px; display: flex; justify-content: space-between; align-items: flex-start; margin: 0 12px 22px; }
 .presentation-kicker { margin: 0 0 7px; color: #777; font-size: 12px; font-weight: 700; letter-spacing: .18em; }
 .presentation-header h1 { margin: 0; color: #303030; font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
@@ -271,7 +271,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .app-stage:not(.has-device) { grid-template-columns: minmax(0,1fr); }
 .app-stage:not(.has-device) .device-preview { display: none; }
 .app-shell { width: 100%; max-width: 1288px; height: 850px; min-height: 850px; margin: 0; grid-template-columns: 228px minmax(0,1fr); overflow: hidden; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 22px 60px #00000012; }
-.sidebar { position: relative; top: auto; width: auto; height: 100%; min-height: 0; padding: 26px 16px 20px; }
+.sidebar { position: relative; top: auto; width: auto; height: 850px; min-height: 0; padding: 26px 16px 20px; }
 .brand-mark.small svg { width: 25px; height: 25px; fill: none; stroke: #222; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .side-section-break { margin-top: 23px; }
 .nav-section { margin: 27px 10px 2px; color: #8c8c8c; font-size: 10px; font-weight: 600; }
@@ -336,10 +336,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .phone-nav span { display: grid; gap: 1px; justify-items: center; }
 .phone-nav small { color: #999; font-size: 7px; }
 @media (max-width: 1670px) and (min-width: 901px) {
-  .presentation-shell { width: calc(100% - 64px); }
+  .presentation-shell { width: calc(100% - 64px); max-width: none; margin: 32px auto 20px; }
   .app-stage, .app-stage:not(.has-device) { display: block; }
   .device-preview { display: none; }
-  .app-shell { max-width: none; }
+  .app-shell { max-width: none; height: auto; min-height: 850px; }
+  .sidebar { height: auto; min-height: 850px; }
 }
 @media (max-width: 900px) {
   .presentation-shell { width: 100%; margin: 0; }

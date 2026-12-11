@@ -82,7 +82,7 @@ function subscribeRows(){
 function startApp(user,mode,store){
   state.stopRows?.();state.stopCats?.();state.user=user;state.mode=mode;state.store=store;state.rows=[];state.categories=[];
   $("#login-screen").hidden=true;$("#app-presentation").hidden=false;$("#app-shell").hidden=false;$("#demo-banner").hidden=mode!=="demo";
-  const name=user.displayName||"Finote 使用者",modeLabel=mode==="demo"?"示範資料 · 僅此裝置":"Google 帳號 · 個人帳本",avatar=user.photoURL?"<img src=\""+esc(user.photoURL)+"\" alt=\"\" />":esc((user.displayName||"F").slice(0,1));
+  const name=user.displayName||"Finote 使用者",modeLabel=mode==="demo"?"示範資料 · 僅此裝置":"Google 帳號 · 個人帳本",avatar=esc((user.displayName||"F").slice(0,1));
   $("#user-name").textContent=name;$("#auth-mode-label").textContent=modeLabel;$("#sidebar-user-name").textContent=name;$("#sidebar-auth-mode-label").textContent=modeLabel;$("#user-avatar").innerHTML=avatar;$("#sidebar-user-avatar").innerHTML=avatar;
   store.ensure().then(()=>{state.stopCats=store.watchCats(rows=>{state.categories=rows;renderAll();},e=>toast(errorText(e)));subscribeRows();navigate(state.view);}).catch(e=>toast(errorText(e)));
 }
@@ -148,7 +148,7 @@ function bindRecords(root){
   });
 }
 function renderRecent(){
-  const list=$("#recent-list"),rows=[...state.rows].sort((a,b)=>b.transactionDate.localeCompare(a.transactionDate)||Number(b.createdAt||0)-Number(a.createdAt||0)).slice(0,5);
+  const list=$("#recent-list"),rows=[...state.rows].sort((a,b)=>b.transactionDate.localeCompare(a.transactionDate)||Number(b.createdAt||0)-Number(a.createdAt||0)).slice(0,4);
   list.innerHTML=rows.length?rows.map(r=>recordCard(r,true)).join(""):"<div class=\"empty-state\"><strong>還沒有收支紀錄</strong>從一筆日常開始記起吧。</div>";
   bindRecords(list);
 }
