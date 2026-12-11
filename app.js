@@ -157,7 +157,8 @@ function renderCalendar(selector,full){
   if(full)$("#calendar-month-label").textContent=monthLabel(monthKey);else $("#mini-calendar-title").textContent=monthLabel(monthKey);
   const labels=["日","一","二","三","四","五","六"],html=labels.map(x=>"<span class=\"calendar-weekday\" aria-hidden=\"true\">"+x+"</span>");
   const today=todayKey();
-  for(let i=0;i<42;i++){
+  const cellCount=Math.ceil((offset+days)/7)*7;
+  for(let i=0;i<cellCount;i++){
     const dateObj=new Date(Date.UTC(p.year,p.month-1,i-offset+1)),date=key(dateObj.getUTCFullYear(),dateObj.getUTCMonth()+1,dateObj.getUTCDate()),d=parts(date).day;
     const outside=date.slice(0,7)!==monthKey.slice(0,7),selected=date===state.focus,has=state.rows.some(r=>r.transactionDate===date);
     const cl=["calendar-day",selected?"is-selected":"",date===today?"is-today":"",has?"has-record":"",outside?"is-outside":""].filter(Boolean).join(" ");
