@@ -22,6 +22,7 @@ function addYears(k,n){const p=parts(k);return key(p.year+n,1,1);}
 function validDate(k){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k||"");if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];}
 function bounds(){const p=parts(state.focus);if(state.period==="day")return{start:state.focus,end:state.focus};if(state.period==="year")return{start:key(p.year,1,1),end:key(p.year,12,31)};return{start:key(p.year,p.month,1),end:key(p.year,p.month,new Date(Date.UTC(p.year,p.month,0)).getUTCDate())};}
 function periodLabel(k=state.focus){const p=parts(k);return state.period==="day"?p.month+" 月 "+p.day+" 日":state.period==="year"?p.year+" 年":p.year+" 年 "+p.month+" 月";}
+function monthLabel(k){const p=parts(k);return p.year+" 年 "+p.month+" 月";}
 function fullDate(k){const p=parts(k),d=new Date(Date.UTC(p.year,p.month-1,p.day)),week=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"][d.getUTCDay()];return p.year+" 年 "+p.month+" 月 "+p.day+" 日・"+week;}
 function cash(n){return "NT$ "+fmtMoney.format(Math.abs(Number(n)||0));}
 function signed(r){return (r.type==="income"?"+ ":"− ")+cash(r.amountTwd);}
@@ -151,7 +152,7 @@ function renderRecent(){
 }
 function renderCalendar(selector,full){
   const node=$(selector),p=parts(state.focus),monthKey=key(p.year,p.month,1),offset=new Date(Date.UTC(p.year,p.month-1,1)).getUTCDay(),days=new Date(Date.UTC(p.year,p.month,0)).getUTCDate();
-  if(full)$("#calendar-month-label").textContent=periodLabel(monthKey);else $("#mini-calendar-title").textContent=periodLabel(monthKey);
+  if(full)$("#calendar-month-label").textContent=monthLabel(monthKey);else $("#mini-calendar-title").textContent=monthLabel(monthKey);
   const labels=["日","一","二","三","四","五","六"],html=labels.map(x=>"<span class=\"calendar-weekday\" aria-hidden=\"true\">"+x+"</span>");
   const today=todayKey();
   for(let i=0;i<42;i++){

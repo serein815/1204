@@ -32,7 +32,7 @@
     <div id="app-shell" class="app-shell" hidden>
       <aside class="sidebar">
         <a class="brand" href="#overview" aria-label="Finote 首頁"><span class="brand-mark small"><span>f</span></span><span>finote</span></a>
-        <p class="side-caption">PERSONAL FINANCE</p>
+        <p class="side-caption">STUDENT FINANCE</p>
         <nav class="side-nav" aria-label="主要導覽">
           <button class="nav-item is-active" data-route="overview"><span class="nav-icon">⌂</span>總覽</button>
           <button class="nav-item" data-route="calendar"><span class="nav-icon">▦</span>日曆</button>
@@ -47,7 +47,7 @@
       <div class="main-column">
         <header class="topbar">
           <div><p class="eyebrow">FINOTE</p><h1 id="page-title">總覽</h1></div>
-          <div class="topbar-actions"><button id="add-record-top" class="button button-dark"><span aria-hidden="true">＋</span>新增紀錄</button><button id="sign-out" class="icon-button" aria-label="登出" title="登出">↗</button></div>
+          <div class="topbar-actions"><button id="sign-out" class="button button-outline sign-out-button" type="button"><span aria-hidden="true">↗</span>登出</button></div>
         </header>
         <div id="demo-banner" class="demo-banner" hidden>示範模式：資料只存在這個瀏覽器。設定 Firebase 後才能跨裝置同步。</div>
 
@@ -61,6 +61,7 @@
               <input id="period-value" class="period-value" type="month" aria-label="選擇月份" />
               <button id="period-next" class="icon-button" aria-label="後一個期間">›</button>
             </div>
+            <button id="add-record-top" class="button button-dark overview-add"><span aria-hidden="true">＋</span>新增紀錄</button>
           </div>
 
           <div class="summary-grid">
