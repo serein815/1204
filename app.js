@@ -6,9 +6,9 @@ const DEFAULTS = [
   ["income-allowance","income","零用錢"],["income-work","income","打工"],["income-scholarship","income","獎學金"],
 ].map(([id,type,name])=>({id,type,name,isDefault:true,active:true}));
 const COLORS=["#242424","#555555","#777777","#999999","#bdbdbd","#d2d2d2","#404040","#888888"];
-const MAX_PHOTO=700*1024, MAX_AMOUNT=999999999;
+const MAX_PHOTO_BASE64=700*1024, MAX_PHOTO_BYTES=537600, MAX_AMOUNT=999999999;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={user:null,store:null,mode:"firebase",view:"overview",period:"month",focus:"",rows:[],categories:[],filter:"all",stopRows:null,stopCats:null,detailId:null,pendingPhoto:null,removePhoto:false,hasPhoto:false,toastTimer:null};
+const state={user:null,store:null,mode:"firebase",view:"overview",period:"month",focus:"",rows:[],categories:[],filter:"all",stopRows:null,stopCats:null,detailId:null,draftId:null,pendingPhoto:null,removePhoto:false,hasPhoto:false,toastTimer:null,startToken:0,firebaseClient:null,authUnsubscribe:null};
 const fmtMoney=new Intl.NumberFormat("zh-TW",{maximumFractionDigits:0});
 const dateFmt=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"});
 state.focus=todayKey();
@@ -81,24 +81,28 @@ function subscribeRows(){
 }
 function startApp(user,mode,store){
   state.stopRows?.();state.stopCats?.();state.user=user;state.mode=mode;state.store=store;state.rows=[];state.categories=[];
-  $("#login-screen").hidden=true;$("#app-presentation").hidden=false;$("#app-shell").hidden=false;$("#demo-banner").hidden=mode!=="demo";
+  const token=++state.startToken;
+  $("#login-screen").hidden=true;$("#app-presentation").hidden=true;$("#app-shell").hidden=true;$("#demo-banner").hidden=mode!=="demo";
   const name=user.displayName||"Finote 使用者",modeLabel=mode==="demo"?"示範資料 · 僅此裝置":"Google 帳號 · 個人帳本",avatar=esc((user.displayName||"F").slice(0,1));
   $("#user-name").textContent=name;$("#auth-mode-label").textContent=modeLabel;$("#sidebar-user-name").textContent=name;$("#sidebar-auth-mode-label").textContent=modeLabel;$("#user-avatar").innerHTML=avatar;$("#sidebar-user-avatar").innerHTML=avatar;
-  store.ensure().then(()=>{state.stopCats=store.watchCats(rows=>{state.categories=rows;renderAll();},e=>toast(errorText(e)));subscribeRows();navigate(state.view);}).catch(e=>toast(errorText(e)));
+  store.ensure().then(()=>{if(token!==state.startToken)return;$("#login-screen").hidden=true;$("#app-presentation").hidden=false;$("#app-shell").hidden=false;state.stopCats=store.watchCats(rows=>{if(token!==state.startToken)return;state.categories=rows;renderAll();},e=>toast(errorText(e)));subscribeRows();navigate(state.view);}).catch(e=>{if(token!==state.startToken)return;$("#app-presentation").hidden=true;$("#app-shell").hidden=true;$("#login-screen").hidden=false;$("#login-hint").textContent=mode==="firebase"?"登入成功，但帳本載入失敗。"+errorText(e)+" 請檢查網路後重試；不需要再次登入。":"示範資料載入失敗。"+errorText(e);$("#google-sign-in").hidden=mode==="firebase";$("#demo-sign-in").hidden=true;$("#retry-initialization").hidden=false;});
 }
-function stopApp(){state.stopRows?.();state.stopCats?.();state.stopRows=null;state.stopCats=null;state.store=null;state.rows=[];state.categories=[];state.user=null;}
+function stopApp(){state.startToken++;state.stopRows?.();state.stopCats?.();state.stopRows=null;state.stopCats=null;state.store=null;state.rows=[];state.categories=[];state.user=null;}
 function initialize(){
   if(!firebaseConfigured){
     $("#login-screen").hidden=false;$("#setup-hint").hidden=false;$("#demo-sign-in").hidden=false;
+    $("#google-sign-in").disabled=false;
     $("#google-sign-in").addEventListener("click",()=>toast("先在 firebase-config.js 設定 Firebase 專案。"));
     $("#demo-sign-in").addEventListener("click",()=>startApp({uid:"demo",displayName:"示範使用者"},"demo",demoStore()));
     return;
   }
   import("./firebase-client.js").then(fb=>{
-    $("#google-sign-in").addEventListener("click",async()=>{const hint=$("#login-hint");hint.textContent="正在開啟 Google 登入…";try{await fb.signIn();hint.textContent="";}catch(e){hint.textContent=errorText(e);}});
-    $("#sign-out").addEventListener("click",()=>fb.signOutUser().catch(e=>toast(errorText(e))));
-    fb.subscribeAuth(user=>{if(!user){stopApp();$("#app-presentation").hidden=true;$("#app-shell").hidden=true;$("#login-screen").hidden=false;return;}startApp(user,"firebase",firebaseStore(fb,user.uid));});
-  }).catch(e=>{$("#login-hint").textContent="Firebase SDK 載入失敗："+errorText(e);});
+    state.firebaseClient=fb;
+    $("#google-sign-in").onclick=async()=>{const hint=$("#login-hint");hint.textContent="正在開啟 Google 登入…";try{await fb.signIn();hint.textContent="";}catch(e){hint.textContent=errorText(e);}};
+    $("#sign-out").onclick=()=>fb.signOutUser().catch(e=>toast(errorText(e)));
+    state.authUnsubscribe?.();
+    state.authUnsubscribe=fb.subscribeAuth(user=>{if(!user){stopApp();$("#app-presentation").hidden=true;$("#app-shell").hidden=true;$("#login-screen").hidden=false;$("#google-sign-in").hidden=false;$("#google-sign-in").disabled=false;$("#retry-initialization").hidden=true;$("#login-hint").textContent="";return;}$("#retry-initialization").hidden=true;startApp(user,"firebase",firebaseStore(fb,user.uid));});
+  }).catch(e=>{$("#login-screen").hidden=false;$("#google-sign-in").disabled=true;$("#login-hint").textContent="Firebase SDK 載入失敗："+errorText(e);$("#retry-initialization").hidden=false;});
 }
 function firebaseStore(fb,uid){return{
   ensure:()=>fb.ensureDefaultCategories(uid),
@@ -226,7 +230,7 @@ function stepPeriod(direction){
 }
 
 function openRecord(row=null,date=null){
-  state.pendingPhoto=null;state.removePhoto=false;state.hasPhoto=false;
+  state.pendingPhoto=null;state.removePhoto=false;state.hasPhoto=false;state.draftId=row?.id||crypto.randomUUID();
   $("#record-form").reset();$("#record-id").value=row?.id||"";$("#record-dialog-title").textContent=row?"編輯紀錄":"新增紀錄";
   $("#record-error").textContent="";$("#amount-error").textContent="";
   const type=row?.type||"expense";$("#record-type").value=type;
@@ -251,17 +255,16 @@ function loadImage(file){
 }
 function blobDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("無法壓縮照片。"));reader.readAsDataURL(blob);});}
 async function compressPhoto(file){
-  if(!file||!file.type.startsWith("image/"))throw Error("請選擇圖片檔案。");
+  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("請選擇 JPEG、PNG 或 WebP 圖片。");
   const im=await loadImage(file),scale=Math.min(1,1600/Math.max(im.width,im.height));let w=Math.round(im.width*scale),h=Math.round(im.height*scale);
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{alpha:false}),qualities=[.88,.82,.76,.70,.64,.58,.52,.46];
   if(!ctx)throw Error("瀏覽器無法處理照片，請改用文字備註。");
   for(let pass=0;pass<6;pass++){
     canvas.width=w;canvas.height=h;ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
-    const mime=pass%2===0?"image/webp":"image/jpeg";
-    for(const q of qualities){const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,q));if(!blob)continue;const url=await blobDataUrl(blob),dataBase64=url.split(",")[1]||"";if(dataBase64.length<=MAX_PHOTO)return{contentType:blob.type||mime,dataBase64,compressedBytes:blob.size};}
+    for(const mime of ["image/webp","image/jpeg"]){for(const q of qualities){const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,q));if(!blob||blob.type!==mime)continue;const url=await blobDataUrl(blob),dataBase64=url.split(",")[1]||"";if(blob.size<=MAX_PHOTO_BYTES&&dataBase64.length<=MAX_PHOTO_BASE64)return{contentType:blob.type,dataBase64,compressedBytes:blob.size};}}
     w=Math.round(w*.82);h=Math.round(h*.82);
   }
-  throw Error("照片壓縮後仍超過 700 KiB，請選擇較小的照片或改用文字備註。");
+  throw Error("照片壓縮後仍超過 700 KiB，或瀏覽器不支援 JPEG／WebP，請選擇較小的照片或改用文字備註。");
 }
 
 async function submitRecord(event){
@@ -276,7 +279,7 @@ async function submitRecord(event){
   try{
     let photo=state.pendingPhoto;const file=$("#record-photo").files?.[0];
     if(file){error.textContent="正在縮小照片…";photo=await compressPhoto(file);}
-    await state.store.save({type,amountTwd:amount,categoryId,transactionDate:date,description},$("#record-id").value||null,photo,state.removePhoto);
+    await state.store.save({type,amountTwd:amount,categoryId,transactionDate:date,description},$("#record-id").value||state.draftId,photo,state.removePhoto);
     $("#record-dialog").close();toast("紀錄已儲存。");
   }catch(e){error.textContent=errorText(e);}
   finally{button.disabled=false;button.textContent="儲存紀錄";}
@@ -313,6 +316,7 @@ async function removeCategory(id){
 }
 
 function attachEvents(){
+  $("#retry-initialization").addEventListener("click",()=>{const button=$("#retry-initialization");button.disabled=true;$("#login-hint").textContent="正在重新載入…";if(state.store&&state.user)startApp(state.user,state.mode,state.store);else initialize();setTimeout(()=>{button.disabled=false;},1500);});
   $$("[data-route]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.route)));
   $("#search-toggle").addEventListener("click",openSearch);
   $("#record-search").addEventListener("input",renderSearchResults);

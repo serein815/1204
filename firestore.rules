@@ -19,11 +19,12 @@ service cloud.firestore {
     //   description: string (0-120 chars)
     //   createdAt, updatedAt: timestamp
     //
-    // users/{uid}/transactions/{transactionId}/attachments/receipt
+    // users/{uid}/attachments/{transactionId}
+    //   transactionId: same as transaction document ID
     //   contentType: "image/jpeg" | "image/webp"
     //   encoding: "base64"
-    //   dataBase64: string (1-716,800 chars)
-    //   compressedBytes: positive integer <= 525,000
+    //   data: string (1-716,800 chars)
+    //   compressedSizeBytes: positive integer <= 537,600
     //   createdAt, updatedAt: timestamp
     //
     // All documents are scoped by the UID in their path. There is no public
@@ -125,8 +126,8 @@ service cloud.firestore {
         get(path).data.active == true;
     }
 
-    function isValidTransaction(data, uid, creating) {
-      let fields = ['type', 'amountTwd', 'categoryId', 'transactionDate', 'description', 'createdAt', 'updatedAt'];
+    function isValidTransaction(data, uid, transactionId, creating) {
+      let fields = ['type', 'amountTwd', 'categoryId', 'transactionDate', 'description', 'attachmentId', 'createdAt', 'updatedAt'];
       let schema = hasRequiredFields(data, fields) &&
         hasOnlyAllowedFields(data, fields) &&
         data.type in ['income', 'expense'] &&
@@ -138,6 +139,8 @@ service cloud.firestore {
         data.description.size() <= 120 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp &&
+        (data.attachmentId == null || (data.attachmentId == transactionId &&
+          existsAfter(/databases/$(database)/documents/users/$(uid)/attachments/$(transactionId)))) &&
         validCategoryReference(uid, data.categoryId, data.type) &&
         uidUnchanged(data, uid);
 
@@ -153,18 +156,19 @@ service cloud.firestore {
       return schema && (createRules || updateRules);
     }
 
-    function isValidReceipt(data, creating) {
-      let fields = ['contentType', 'encoding', 'dataBase64', 'compressedBytes', 'createdAt', 'updatedAt'];
+    function isValidReceipt(data, transactionId, creating) {
+      let fields = ['transactionId', 'contentType', 'encoding', 'data', 'compressedSizeBytes', 'createdAt', 'updatedAt'];
       let schema = hasRequiredFields(data, fields) &&
         hasOnlyAllowedFields(data, fields) &&
+        data.transactionId == transactionId &&
         data.contentType in ['image/jpeg', 'image/webp'] &&
         data.encoding == 'base64' &&
-        data.dataBase64 is string &&
-        data.dataBase64.size() >= 1 &&
-        data.dataBase64.size() <= 716800 &&
-        data.compressedBytes is int &&
-        data.compressedBytes >= 1 &&
-        data.compressedBytes <= 525000 &&
+        data.data is string &&
+        data.data.size() >= 1 &&
+        data.data.size() <= 716800 &&
+        data.compressedSizeBytes is int &&
+        data.compressedSizeBytes >= 1 &&
+        data.compressedSizeBytes <= 537600 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
 
@@ -189,24 +193,34 @@ service cloud.firestore {
 
     match /users/{uid}/transactions/{transactionId} {
       allow read: if isDocOwner(uid);
-      allow create: if isOwner(uid) && isValidTransaction(request.resource.data, uid, true);
-      allow update: if isOwner(uid) && isValidTransaction(request.resource.data, uid, false);
+      allow create: if isOwner(uid) && isValidTransaction(request.resource.data, uid, transactionId, true);
+      allow update: if isOwner(uid) && isValidTransaction(request.resource.data, uid, transactionId, false);
       // Prevent deleting a parent transaction while its receipt still exists.
       allow delete: if isOwner(uid) &&
+        !existsAfter(/databases/$(database)/documents/users/$(uid)/attachments/$(transactionId)) &&
         !existsAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(transactionId)/attachments/receipt);
 
       match /attachments/{attachmentId} {
+        // Read/delete support existing legacy receipts while client writes migrate them.
         allow read: if isDocOwner(uid) && attachmentId == 'receipt';
-        allow create: if isOwner(uid) &&
-          attachmentId == 'receipt' &&
-          existsAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(transactionId)) &&
-          isValidReceipt(request.resource.data, true);
-        allow update: if isOwner(uid) &&
-          attachmentId == 'receipt' &&
-          exists(/databases/$(database)/documents/users/$(uid)/transactions/$(transactionId)) &&
-          isValidReceipt(request.resource.data, false);
+        allow create, update: if false;
         allow delete: if isOwner(uid) && attachmentId == 'receipt';
       }
+    }
+
+    match /users/{uid}/attachments/{attachmentId} {
+      allow read: if isDocOwner(uid);
+      allow create: if isOwner(uid) &&
+        existsAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(attachmentId)) &&
+        getAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(attachmentId)).data.attachmentId == attachmentId &&
+        isValidReceipt(request.resource.data, attachmentId, true);
+      allow update: if isOwner(uid) &&
+        exists(/databases/$(database)/documents/users/$(uid)/transactions/$(attachmentId)) &&
+        getAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(attachmentId)).data.attachmentId == attachmentId &&
+        isValidReceipt(request.resource.data, attachmentId, false);
+      allow delete: if isOwner(uid) &&
+        (!existsAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(attachmentId)) ||
+          getAfter(/databases/$(database)/documents/users/$(uid)/transactions/$(attachmentId)).data.attachmentId != attachmentId);
     }
 
     // Deny every path not explicitly granted above.

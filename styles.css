@@ -214,11 +214,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .legend-row { grid-template-columns: 8px minmax(30px,1fr) 30px minmax(46px,auto); gap: 5px; font-size: 8px; }
 }
 @media (max-width: 900px) {
+  html, body { overflow-x: clip; }
+  .presentation-shell, .app-stage, .app-shell, .main-column, .view, .panel { min-width: 0; max-width: 100%; }
   .app-shell { width: 100%; min-height: 100vh; margin: 0; display: block; padding-bottom: 74px; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
   .sidebar { display: none; }
   .main-column { padding: 0 24px 34px; }
   .mobile-nav { position: fixed; inset: auto 0 0; z-index: 15; display: grid; grid-template-columns: repeat(4,1fr); min-height: 64px; padding: 6px 10px max(7px,env(safe-area-inset-bottom)); border-top: 1px solid #e7e7e7; background: #fffffff2; backdrop-filter: blur(14px); }
-  .mobile-nav-item { display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; border-radius: 10px; color: #929292; background: transparent; font-size: 9px; }
+  .mobile-nav-item { display: grid; min-height: 48px; justify-items: center; align-content: center; gap: 2px; border: 0; border-radius: 10px; color: #929292; background: transparent; font-size: 9px; }
   .mobile-nav-item span { font-size: 18px; line-height: 1; }
   .mobile-nav-item.is-active { color: #111; font-weight: 700; }
   .calendar-page-grid { grid-template-columns: minmax(0,1.2fr) minmax(250px,.9fr); }
@@ -259,6 +261,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .record-actions { display: none; }
   .record-amount { font-size: 10px; }
   .dialog { padding: 18px; border-radius: 17px; }
+  .dialog { width: min(520px, calc(100vw - 20px)); max-height: min(88dvh, 760px); overscroll-behavior: contain; }
+  .dialog-actions { position: sticky; bottom: -18px; padding: 12px 0 2px; background: #fff; }
+  .dialog-actions .button { min-height: 44px; flex: 1 1 0; }
+  .dialog-close { width: 44px; height: 44px; flex: 0 0 44px; }
   .toast { bottom: 82px; }
 }
 @media (max-width: 360px) {
@@ -402,9 +408,4 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   #view-overview .period-controls { border-radius: 10px; }
   .summary-grid { grid-template-columns: 1fr 1fr; }
   .balance-card { grid-column: 1 / -1; }
-}
-
-@media (max-width: 900px) {
-  html, body { overflow-x: clip; }
-  .presentation-shell, .app-stage, .app-shell, .main-column, .view, .panel { min-width: 0; max-width: 100%; }
 }

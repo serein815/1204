@@ -44,7 +44,8 @@ const userPath = (uid, ...segments) => ["users", uid, ...segments];
 const categoriesRef = (uid) => collection(db, ...userPath(uid, "categories"));
 const transactionsRef = (uid) => collection(db, ...userPath(uid, "transactions"));
 const transactionRef = (uid, id) => doc(db, ...userPath(uid, "transactions", id));
-const receiptRef = (uid, id) => doc(db, ...userPath(uid, "transactions", id, "attachments", "receipt"));
+const receiptRef = (uid, id) => doc(db, ...userPath(uid, "attachments", id));
+const legacyReceiptRef = (uid, id) => doc(db, ...userPath(uid, "transactions", id, "attachments", "receipt"));
 
 export async function signIn() {
   return signInWithPopup(auth, googleProvider);
@@ -93,13 +94,20 @@ export async function getTransaction(uid, id) {
 
 export async function getReceipt(uid, id) {
   const snapshot = await getDoc(receiptRef(uid, id));
-  return snapshot.exists() ? snapshot.data() : null;
+  if (snapshot.exists()) {
+    const data = snapshot.data();
+    return { ...data, dataBase64: data.data ?? data.dataBase64 };
+  }
+  const legacy = await getDoc(legacyReceiptRef(uid, id));
+  return legacy.exists() ? legacy.data() : null;
 }
 
 export async function saveTransaction(uid, data, id = null, photo = null, removePhoto = false) {
   const ref = id ? transactionRef(uid, id) : doc(transactionsRef(uid));
   const previous = id ? await getDoc(ref) : null;
   const existingReceipt = id ? await getDoc(receiptRef(uid, id)) : null;
+  const legacyReceipt = id ? await getDoc(legacyReceiptRef(uid, id)) : null;
+  const hasReceipt = Boolean(photo || (!removePhoto && (existingReceipt?.exists() || legacyReceipt?.exists())));
   const now = serverTimestamp();
   const batch = writeBatch(db);
   batch.set(ref, {
@@ -108,6 +116,7 @@ export async function saveTransaction(uid, data, id = null, photo = null, remove
     categoryId: data.categoryId,
     transactionDate: data.transactionDate,
     description: data.description,
+    attachmentId: hasReceipt ? ref.id : null,
     createdAt: previous?.exists() ? previous.data().createdAt : now,
     updatedAt: now,
   });
@@ -115,15 +124,29 @@ export async function saveTransaction(uid, data, id = null, photo = null, remove
   const imageRef = receiptRef(uid, ref.id);
   if (photo) {
     batch.set(imageRef, {
+      transactionId: ref.id,
       contentType: photo.contentType,
       encoding: "base64",
-      dataBase64: photo.dataBase64,
-      compressedBytes: photo.compressedBytes,
+      data: photo.dataBase64,
+      compressedSizeBytes: photo.compressedBytes,
       createdAt: existingReceipt?.exists() ? existingReceipt.data().createdAt : now,
       updatedAt: now,
     });
-  } else if (removePhoto && existingReceipt?.exists()) {
-    batch.delete(imageRef);
+  } else if (legacyReceipt?.exists() && !removePhoto) {
+    const old = legacyReceipt.data();
+    batch.set(imageRef, {
+      transactionId: ref.id,
+      contentType: old.contentType,
+      encoding: "base64",
+      data: old.dataBase64,
+      compressedSizeBytes: old.compressedBytes,
+      createdAt: now,
+      updatedAt: now,
+    });
+    batch.delete(legacyReceiptRef(uid, ref.id));
+  } else if (removePhoto) {
+    if (existingReceipt?.exists()) batch.delete(imageRef);
+    if (legacyReceipt?.exists()) batch.delete(legacyReceiptRef(uid, ref.id));
   }
   await batch.commit();
   return ref.id;
@@ -132,7 +155,9 @@ export async function saveTransaction(uid, data, id = null, photo = null, remove
 export async function deleteTransaction(uid, id) {
   const batch = writeBatch(db);
   const image = await getDoc(receiptRef(uid, id));
+  const legacyImage = await getDoc(legacyReceiptRef(uid, id));
   if (image.exists()) batch.delete(receiptRef(uid, id));
+  if (legacyImage.exists()) batch.delete(legacyReceiptRef(uid, id));
   batch.delete(transactionRef(uid, id));
   await batch.commit();
 }

@@ -9,20 +9,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=concept-layout-9" />
+    <link rel="stylesheet" href="styles.css?v=mobile-fix-10" />
   </head>
   <body>
-    <main id="login-screen" class="login-screen" hidden>
+    <main id="login-screen" class="login-screen">
       <section class="login-card">
         <div class="brand-mark" aria-hidden="true"><span>f</span></div>
         <p class="eyebrow">FINOTE · STUDENT FINANCE</p>
         <h1>把每一筆日常<br />都記得剛剛好</h1>
         <p class="login-copy">簡單記下收入與支出，清楚看見自己的生活節奏。</p>
-        <button id="google-sign-in" class="button button-dark button-wide" type="button">
+        <button id="google-sign-in" class="button button-dark button-wide" type="button" disabled>
           <span class="google-g" aria-hidden="true">G</span><span>使用 Google 登入</span>
         </button>
         <button id="demo-sign-in" class="button button-outline button-wide" type="button" hidden>先試用示範資料</button>
-        <p id="login-hint" class="form-hint"></p>
+        <p id="login-hint" class="form-hint">正在連線至帳本…</p>
+        <button id="retry-initialization" class="button button-outline button-wide" type="button" hidden>重新載入帳本</button>
         <p id="setup-hint" class="setup-hint" hidden>Firebase 尚未設定。請在 <code>firebase-config.js</code> 填入專案設定，再啟用 Google 登入與 Firestore。</p>
         <p class="login-foot">你的帳務資料只會供你本人查看。</p>
       </section>
@@ -108,13 +109,13 @@
       </div>
     </main>
 
-    <dialog id="record-dialog" class="dialog"><form id="record-form" method="dialog" novalidate><div class="dialog-heading"><div><p class="eyebrow">TRANSACTION</p><h2 id="record-dialog-title">新增紀錄</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><div class="segmented" role="group" aria-label="收支類型"><button type="button" class="segment is-selected" data-type="expense">支出</button><button type="button" class="segment" data-type="income">收入</button></div><input id="record-type" type="hidden" value="expense" /><label class="field-label" for="record-amount">金額 <span class="required">必填</span></label><div class="amount-field"><span>NT$</span><input id="record-amount" inputmode="numeric" autocomplete="off" placeholder="0" required /></div><p class="field-error" id="amount-error"></p><label class="field-label" for="record-category">類別 <span class="required">必填</span></label><select id="record-category" required></select><label class="field-label" for="record-date">日期</label><input id="record-date" type="date" required /><label class="field-label" for="record-description">來源／備註 <span class="optional">選填</span></label><input id="record-description" maxlength="120" placeholder="例如：午餐、校園打工薪資" /><label class="field-label" for="record-photo">照片憑證 <span class="optional">選填 · 每筆一張</span></label><input id="record-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" /><p class="file-help">照片會在本機縮小並壓縮，再保存到個人 Firestore 資料中；最大 700 KiB。</p><div id="photo-preview" class="photo-preview" hidden><img id="photo-preview-image" alt="收支照片預覽" /><button id="remove-photo" type="button" class="text-button">移除照片</button></div><p id="record-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button id="save-record" type="submit" class="button button-dark">儲存紀錄</button></div><input id="record-id" type="hidden" /></form></dialog>
+    <dialog id="record-dialog" class="dialog"><form id="record-form" method="dialog" novalidate><div class="dialog-heading"><div><p class="eyebrow">TRANSACTION</p><h2 id="record-dialog-title">新增紀錄</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><div class="segmented" role="group" aria-label="收支類型"><button type="button" class="segment is-selected" data-type="expense">支出</button><button type="button" class="segment" data-type="income">收入</button></div><input id="record-type" type="hidden" value="expense" /><label class="field-label" for="record-amount">金額 <span class="required">必填</span></label><div class="amount-field"><span>NT$</span><input id="record-amount" inputmode="numeric" autocomplete="off" placeholder="0" required /></div><p class="field-error" id="amount-error"></p><label class="field-label" for="record-category">類別 <span class="required">必填</span></label><select id="record-category" required></select><label class="field-label" for="record-date">日期</label><input id="record-date" type="date" required /><label class="field-label" for="record-description">來源／備註 <span class="optional">選填</span></label><input id="record-description" maxlength="120" placeholder="例如：午餐、校園打工薪資" /><label class="field-label" for="record-photo">照片憑證 <span class="optional">選填 · 每筆一張</span></label><input id="record-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" /><p class="file-help">照片會在本機縮小並壓縮，再保存到個人 Firestore；編碼資料上限 700 KiB。</p><div id="photo-preview" class="photo-preview" hidden><img id="photo-preview-image" alt="收支照片預覽" /><button id="remove-photo" type="button" class="text-button">移除照片</button></div><p id="record-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button id="save-record" type="submit" class="button button-dark">儲存紀錄</button></div><input id="record-id" type="hidden" /></form></dialog>
 
     <dialog id="category-dialog" class="dialog small-dialog"><form id="category-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">CATEGORY</p><h2 id="category-dialog-title">新增類別</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><input id="category-id" type="hidden" /><label class="field-label" for="category-type">類型</label><select id="category-type"><option value="expense">支出</option><option value="income">收入</option></select><label class="field-label" for="category-name">類別名稱</label><input id="category-name" maxlength="20" required /><p id="category-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button type="submit" class="button button-dark">儲存</button></div></form></dialog>
 
     <dialog id="detail-dialog" class="dialog small-dialog"><div id="detail-content"></div><div class="dialog-actions detail-actions"><button id="delete-record" type="button" class="button button-danger-outline">刪除</button><span class="dialog-spacer"></span><button id="edit-record" type="button" class="button button-outline">編輯</button><button class="button button-dark" type="button" data-close-dialog>完成</button></div></dialog>
     <dialog id="search-dialog" class="dialog search-dialog"><div class="dialog-heading"><div><p class="eyebrow">SEARCH</p><h2>搜尋本期紀錄</h2></div><button class="icon-button dialog-close" type="button" data-close-search aria-label="關閉搜尋">×</button></div><label class="search-label" for="record-search">關鍵字</label><input id="record-search" class="search-input" type="search" autocomplete="off" placeholder="輸入來源、類別、金額或日期" /><p id="search-scope" class="search-scope">搜尋目前選取期間的紀錄。</p><div id="search-results" class="record-list search-results" aria-live="polite"></div></dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="app.js?v=concept-layout-9"></script>
+    <script type="module" src="app.js?v=mobile-fix-10"></script>
   </body>
 </html>
