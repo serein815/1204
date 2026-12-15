@@ -243,10 +243,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .metric-value { font-size: 22px; }
   .chart-grid, .bottom-grid, .category-grid, .calendar-page-grid { grid-template-columns: 1fr; gap: 10px; }
   .chart-panel { min-height: 235px; padding: 14px; }
-  .chart-content { grid-template-columns: 130px minmax(0,1fr); min-height: 170px; gap: 6px; }
-  .donut-wrap, .donut { width: 116px; height: 116px; }
-  .donut::after { inset: 15px; }
-  .legend-row { grid-template-columns: 8px minmax(35px,1fr) 32px minmax(50px,auto); font-size: 9px; }
+  .chart-content { grid-template-columns: 104px minmax(0,1fr); min-height: 150px; gap: 8px; }
+  .donut-wrap, .donut { width: 96px; height: 96px; }
+  .donut::after { inset: 13px; }
+  .donut-center { font-size: 8px; }
+  .donut-center strong { font-size: 14px; }
+  .chart-legend { gap: 7px; }
+  .legend-row { grid-template-columns: 7px minmax(0,1fr) 27px minmax(43px,auto); gap: 4px; font-size: 8px; }
   .recent-panel, .mini-calendar-panel { min-height: auto; padding: 14px; }
   .period-controls { max-width: 100%; }
   .period-value { width: 108px; font-size: 10px; }
