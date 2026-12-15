@@ -134,10 +134,10 @@ function renderOneChart(selector,type){
 function renderCharts(){renderOneChart("#expense-chart","expense");renderOneChart("#income-chart","income");}
 
 function recordCard(r,compact=false){
-  const title=r.description?.trim()||categoryLabel(r.categoryId);
+  const title=categoryLabel(r.categoryId);
   return "<article class=\"record-row\" role=\"button\" tabindex=\"0\" data-record-id=\""+esc(r.id)+"\" aria-label=\""+(r.type==="income"?"收入":"支出")+"，"+esc(title)+"，"+cash(r.amountTwd)+"，"+fullDate(r.transactionDate)+"\">"+
     "<span class=\"record-type-icon\" aria-hidden=\"true\">"+(r.type==="income"?"↗":"↘")+"</span>"+
-    "<span class=\"record-main\"><span class=\"record-title\">"+esc(title)+"</span><span class=\"record-meta\">"+esc(categoryLabel(r.categoryId))+" · "+r.transactionDate.slice(5).replace("-","/")+"</span></span>"+
+    "<span class=\"record-main\"><span class=\"record-title\">"+esc(title)+"</span><span class=\"record-meta\">"+r.transactionDate.slice(5).replace("-","/")+"</span></span>"+
     "<span class=\"record-amount "+r.type+"\">"+signed(r)+"</span>"+(compact?"<span class=\"record-actions\"><button type=\"button\" aria-label=\"查看紀錄\">›</button></span>":"")+"</article>";
 }
 function bindRecords(root,onOpen=(id)=>showDetail(id)){
@@ -284,9 +284,10 @@ async function submitRecord(event){
 async function showDetail(id){
   const row=await state.store.getRow(id);if(!row)return;state.detailId=id;
   const box=$("#detail-content");
-  box.innerHTML="<div class=\"dialog-heading\"><div><p class=\"eyebrow\">"+(row.type==="income"?"INCOME":"EXPENSE")+"</p><h2>"+esc(row.description||categoryLabel(row.categoryId))+"</h2></div><button class=\"icon-button dialog-close\" data-close-detail aria-label=\"關閉\">×</button></div>"+
+  box.innerHTML="<div class=\"dialog-heading\"><div><p class=\"eyebrow\">"+(row.type==="income"?"INCOME":"EXPENSE")+"</p><h2>"+esc(categoryLabel(row.categoryId))+"</h2></div><button class=\"icon-button dialog-close\" data-close-detail aria-label=\"關閉\">×</button></div>"+
     "<p class=\"detail-amount\">"+signed(row)+"</p>"+
     "<div class=\"detail-block\"><span>類別</span><strong>"+esc(categoryLabel(row.categoryId))+"</strong></div>"+
+    "<div class=\"detail-block\"><span>備註</span><strong>"+(row.description?.trim()?esc(row.description.trim()):"無")+"</strong></div>"+
     "<div class=\"detail-block\"><span>日期</span><strong>"+fullDate(row.transactionDate)+"</strong></div>"+
     "<div class=\"detail-block\"><span>幣別</span><strong>新台幣</strong></div><div id=\"detail-photo-holder\"></div>";
   $("[data-close-detail]").addEventListener("click",()=>$("#detail-dialog").close());
