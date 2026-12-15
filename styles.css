@@ -403,3 +403,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .summary-grid { grid-template-columns: 1fr 1fr; }
   .balance-card { grid-column: 1 / -1; }
 }
+
+@media (max-width: 900px) {
+  html, body { overflow-x: clip; }
+  .presentation-shell, .app-stage, .app-shell, .main-column, .view, .panel { min-width: 0; max-width: 100%; }
+}
