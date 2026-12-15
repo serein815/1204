@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=concept-layout-5" />
+    <link rel="stylesheet" href="styles.css?v=concept-layout-6" />
   </head>
   <body>
     <main id="login-screen" class="login-screen" hidden>
@@ -55,7 +55,7 @@
         <header class="topbar">
           <a class="mobile-brand" href="#overview">finote</a>
           <div class="topbar-main"><h1 id="page-title">總覽</h1><p>早安，今天也一起把收支照顧好。</p></div>
-          <div class="topbar-actions header-tools"><span class="header-tool" aria-hidden="true">⌕</span><span class="header-tool notification-tool" aria-hidden="true">♧</span><div class="profile-wrap"><button id="profile-toggle" class="profile-button" type="button" aria-label="開啟帳號選單" aria-expanded="false"><span id="user-avatar" class="avatar">F</span></button><div id="profile-menu" class="profile-menu" hidden><strong id="user-name">Finote 使用者</strong><small id="auth-mode-label">個人帳本</small><button id="sign-out" type="button"><span aria-hidden="true">↗</span>登出</button></div></div></div>
+          <div class="topbar-actions header-tools"><button id="search-toggle" class="header-tool search-tool" type="button" aria-label="搜尋紀錄" title="搜尋本期紀錄"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4.3 4.3"/></svg></button><div class="profile-wrap"><button id="profile-toggle" class="profile-button" type="button" aria-label="開啟帳號選單" aria-expanded="false"><span id="user-avatar" class="avatar">F</span></button><div id="profile-menu" class="profile-menu" hidden><strong id="user-name">Finote 使用者</strong><small id="auth-mode-label">個人帳本</small><button id="sign-out" type="button"><span aria-hidden="true">↗</span>登出</button></div></div></div>
         </header>
         <div id="demo-banner" class="demo-banner" hidden>示範模式：資料只存在這個瀏覽器。設定 Firebase 後才能跨裝置同步。</div>
 
@@ -113,7 +113,8 @@
     <dialog id="category-dialog" class="dialog small-dialog"><form id="category-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">CATEGORY</p><h2 id="category-dialog-title">新增類別</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="關閉">×</button></div><input id="category-id" type="hidden" /><label class="field-label" for="category-type">類型</label><select id="category-type"><option value="expense">支出</option><option value="income">收入</option></select><label class="field-label" for="category-name">類別名稱</label><input id="category-name" maxlength="20" required /><p id="category-error" class="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog>取消</button><button type="submit" class="button button-dark">儲存</button></div></form></dialog>
 
     <dialog id="detail-dialog" class="dialog small-dialog"><div id="detail-content"></div><div class="dialog-actions detail-actions"><button id="delete-record" type="button" class="button button-danger-outline">刪除</button><span class="dialog-spacer"></span><button id="edit-record" type="button" class="button button-outline">編輯</button><button class="button button-dark" type="button" data-close-dialog>完成</button></div></dialog>
+    <dialog id="search-dialog" class="dialog search-dialog"><div class="dialog-heading"><div><p class="eyebrow">SEARCH</p><h2>搜尋本期紀錄</h2></div><button class="icon-button dialog-close" type="button" data-close-search aria-label="關閉搜尋">×</button></div><label class="search-label" for="record-search">關鍵字</label><input id="record-search" class="search-input" type="search" autocomplete="off" placeholder="輸入來源、類別、金額或日期" /><p id="search-scope" class="search-scope">搜尋目前選取期間的紀錄。</p><div id="search-results" class="record-list search-results" aria-live="polite"></div></dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="app.js?v=concept-layout-5"></script>
+    <script type="module" src="app.js?v=concept-layout-6"></script>
   </body>
 </html>

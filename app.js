@@ -140,9 +140,9 @@ function recordCard(r,compact=false){
     "<span class=\"record-main\"><span class=\"record-title\">"+esc(title)+"</span><span class=\"record-meta\">"+esc(categoryLabel(r.categoryId))+" · "+r.transactionDate.slice(5).replace("-","/")+"</span></span>"+
     "<span class=\"record-amount "+r.type+"\">"+signed(r)+"</span>"+(compact?"<span class=\"record-actions\"><button type=\"button\" aria-label=\"查看紀錄\">›</button></span>":"")+"</article>";
 }
-function bindRecords(root){
+function bindRecords(root,onOpen=(id)=>showDetail(id)){
   root.querySelectorAll("[data-record-id]").forEach(row=>{
-    const open=()=>showDetail(row.dataset.recordId);
+    const open=()=>onOpen(row.dataset.recordId);
     row.addEventListener("click",open);
     row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
   });
@@ -180,6 +180,17 @@ function renderRecordList(){
   const rows=state.filter==="all"?all:all.filter(r=>r.type===state.filter);
   $("#records-count").textContent="共 "+rows.length+" 筆";
   const list=$("#records-list");list.innerHTML=rows.length?rows.map(r=>recordCard(r)).join(""):"<div class=\"empty-state\"><strong>這段期間沒有符合條件的紀錄</strong>試試切換期間，或新增一筆收支。</div>";bindRecords(list);
+}
+function renderSearchResults(){
+  const query=$("#record-search").value.trim().toLocaleLowerCase(),root=$("#search-results");
+  $("#search-scope").textContent="搜尋"+periodLabel()+"的紀錄 · 可輸入來源、類別、金額或日期";
+  if(!query){root.innerHTML="<div class=\"empty-state\"><strong>輸入關鍵字開始搜尋</strong>搜尋結果只包含目前選取期間的紀錄。</div>";return;}
+  const rows=[...state.rows].filter(row=>[row.description,categoryLabel(row.categoryId),row.transactionDate,row.transactionDate.replaceAll("-","/"),String(row.amountTwd),fmtMoney.format(row.amountTwd),row.type==="income"?"收入":"支出"].join(" ").toLocaleLowerCase().includes(query)).sort((a,b)=>b.transactionDate.localeCompare(a.transactionDate)||Number(b.createdAt||0)-Number(a.createdAt||0));
+  root.innerHTML=rows.length?rows.map(row=>recordCard(row)).join(""):"<div class=\"empty-state\"><strong>找不到符合的紀錄</strong>試試其他來源、類別、金額或日期。</div>";
+  bindRecords(root,id=>{$("#search-dialog").close();showDetail(id);});
+}
+function openSearch(){
+  $("#record-search").value="";renderSearchResults();$("#search-dialog").showModal();setTimeout(()=>$("#record-search").focus(),30);
 }
 function renderCategories(){
   for(const type of ["expense","income"]){
@@ -302,6 +313,9 @@ async function removeCategory(id){
 
 function attachEvents(){
   $$("[data-route]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.route)));
+  $("#search-toggle").addEventListener("click",openSearch);
+  $("#record-search").addEventListener("input",renderSearchResults);
+  $("[data-close-search]").addEventListener("click",()=>$("#search-dialog").close());
   $("#profile-toggle").addEventListener("click",()=>{const menu=$("#profile-menu"),open=menu.hidden;menu.hidden=!open;$("#profile-toggle").setAttribute("aria-expanded",String(open));});
   document.addEventListener("click",e=>{if(!e.target.closest(".profile-wrap")){$("#profile-menu").hidden=true;$("#profile-toggle").setAttribute("aria-expanded","false");}});
   $$("[data-overview-period]").forEach(b=>b.addEventListener("click",()=>changePeriod(b.dataset.overviewPeriod)));
@@ -327,7 +341,7 @@ function attachEvents(){
     try{await state.store.remove(row.id);$("#detail-dialog").close();toast("紀錄已刪除。");}catch(e){toast(errorText(e));}
   });
   $$(".filter-button").forEach(b=>b.addEventListener("click",()=>{state.filter=b.dataset.filter;$$(".filter-button").forEach(x=>x.classList.toggle("is-selected",x===b));renderRecordList();}));
-  document.addEventListener("click",e=>{if([$("#record-dialog"),$("#category-dialog"),$("#detail-dialog")].includes(e.target))e.target.close();});
+  document.addEventListener("click",e=>{if([$("#record-dialog"),$("#category-dialog"),$("#detail-dialog"),$("#search-dialog")].includes(e.target))e.target.close();});
 }
 
 attachEvents();
