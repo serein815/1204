@@ -261,6 +261,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .dialog { padding: 18px; border-radius: 17px; }
   .toast { bottom: 82px; }
 }
+@media (max-width: 360px) {
+  .chart-content { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .donut-wrap, .donut { width: 84px; height: 84px; }
+  .donut::after { inset: 11px; }
+  .chart-legend { grid-template-columns: minmax(0,1fr); }
+  .legend-row { grid-template-columns: 7px minmax(0,1fr) 27px minmax(43px,auto); gap: 4px; font-size: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 /* Product concept composition from the Finote reference board. */
